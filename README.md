@@ -103,6 +103,7 @@ cd tests
 npm ci
 npm test
 npm run xss -- v2     # prueba en el navegador que el XSS ya no se ejecuta
+npm run capturas -- v2   # repite las capturas de las seis mitigaciones
 ```
 
 Requiere haber hecho `npm ci` en `backend`, e internet para el mapa. El arnés inicia la
@@ -125,6 +126,9 @@ vulnerabilidades encontradas (mapeadas a OWASP Top 10 2021), evidencia cruda en
 `pentest/capturas/`, y el reporte de mitigación con las mismas pruebas repetidas
 sobre el código corregido y un anexo con la revisión posterior. La ejecución del XSS en un
 navegador real está en [`pentest/capturas-xss/`](./pentest/capturas-xss).
+
+Las capturas de pantalla de las seis vulnerabilidades y de sus mitigaciones están en
+[`pentest/evidencias/capturas/`](./pentest/evidencias/capturas).
 
 ### Repetir las pruebas
 
