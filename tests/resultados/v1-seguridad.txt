@@ -1,0 +1,179 @@
+▶ Especificación de seguridad
+  ✖ S-01 la inyección SQL se trata como texto (4.1383ms)
+  ✖ S-02 solo el dueño o el administrador editan y borran (45.2743ms)
+  ✖ S-03 los perfiles son privados y la contraseña nunca se expone (7.7983ms)
+  ✖ S-05 cabeceras seguras, CORS restringido y errores sin detalles (15.9427ms)
+✖ Especificación de seguridad (128.1709ms)
+▶ Especificación de seguridad: login
+  ✖ S-06 el login se bloquea tras 5 intentos, aunque se falsee la IP (113.2463ms)
+✖ Especificación de seguridad: login (115.7134ms)
+▶ Especificación de seguridad en el navegador
+  ✖ S-04 el HTML inyectado se muestra como texto y no se ejecuta (2538.4922ms)
+  ✖ S-07 la CSP bloquea código en línea sin romper la interfaz (16.597ms)
+✖ Especificación de seguridad en el navegador (3017.1902ms)
+ℹ tests 7
+ℹ suites 3
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3495.7913
+
+✖ failing tests:
+
+test at seguridad.test.js:22:3
+✖ S-01 la inyección SQL se trata como texto (4.1383ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 401
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:26:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:33:3
+✖ S-02 solo el dueño o el administrador editan y borran (45.2743ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 403
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:38:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:48:3
+✖ S-03 los perfiles son privados y la contraseña nunca se expone (7.7983ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 401
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:49:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:66:3
+✖ S-05 cabeceras seguras, CORS restringido y errores sin detalles (15.9427ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '*' !== null
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:68:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '*',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:89:3
+✖ S-06 el login se bloquea tras 5 intentos, aunque se falsee la IP (113.2463ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      401,
+      401,
+      401,
+      401,
+      401,
+  +   401,
+  +   401
+  -   429,
+  -   429
+    ]
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:98:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      401, 401, 401,
+      401, 401, 401,
+      401
+    ],
+    expected: [
+      401, 401, 401,
+      401, 401, 429,
+      429
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:112:3
+✖ S-04 el HTML inyectado se muestra como texto y no se ejecuta (2538.4922ms)
+  AssertionError [ERR_ASSERTION]: el navegador ejecutó el código inyectado
+  + actual - expected
+  
+  + [
+  +   '',
+  +   '',
+  +   '',
+  +   '',
+  +   '',
+  +   ''
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:126:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '', '', '', '', '', '' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at seguridad.test.js:137:3
+✖ S-07 la CSP bloquea código en línea sin romper la interfaz (16.597ms)
+  AssertionError [ERR_ASSERTION]: no hay Content-Security-Policy
+      at TestContext.<anonymous> (D:\FONDOS\depas-app\tests\seguridad.test.js:139:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

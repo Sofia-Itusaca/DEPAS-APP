@@ -3,3 +3,5 @@ backend/db/*.db
 backend/.env
 *.log
 .DS_Store
+.env
+backend/db/*.db.tmp

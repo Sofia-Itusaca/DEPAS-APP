@@ -1,0 +1,46 @@
+
+> depas-arnes@1.0.0 test
+> node --test --test-concurrency=1
+
+◇ injected env (0) from .env
+▶ Especificación funcional
+  ✔ F-01 los edificios incluyen su ubicación geográfica (4.8152ms)
+  ✔ F-02 cada edificio contiene solo sus departamentos, con todos los datos (68.5273ms)
+  ✔ F-03 la búsqueda filtra por edificio y por texto (30.6771ms)
+  ✔ F-04 un agente se registra por la API e inicia sesión (212.0064ms)
+  ✔ F-05 publicar exige sesión y agrega el departamento al edificio (136.2521ms)
+  ✔ F-09 el dueño cambia el estado de venta sin alterar los demás datos (373.5391ms)
+◇ injected env (0) from .env
+✔ Especificación funcional (1344.3746ms)
+▶ Especificación funcional en el navegador
+  ✔ F-06 el mapa muestra un marcador por edificio (2080.0078ms)
+  ✔ F-07 al elegir un edificio se ven los datos de sus departamentos (288.3685ms)
+  ✔ F-08 el agente publica un departamento desde el panel (484.2754ms)
+  ✔ F-10 el agente cambia el estado desde el panel y el visitante lo ve (401.3352ms)
+✔ Especificación funcional en el navegador (4215.8853ms)
+◇ injected env (0) from .env
+▶ Especificación de seguridad
+  ✔ S-01 la inyección SQL se trata como texto (28.9152ms)
+  ✔ S-02 solo el dueño o el administrador editan y borran (135.6126ms)
+  ✔ S-03 los perfiles son privados y la contraseña nunca se expone (104.2142ms)
+  ✔ S-05 cabeceras seguras, CORS restringido y errores sin detalles (22.6031ms)
+◇ injected env (0) from .env
+✔ Especificación de seguridad (1023.6478ms)
+▶ Especificación de seguridad: login
+  ✔ S-06 el login se bloquea tras 5 intentos, aunque se falsee la IP (330.7031ms)
+◇ injected env (0) from .env
+✔ Especificación de seguridad: login (826.7623ms)
+▶ Especificación de seguridad en el navegador
+  ✔ S-04 el HTML inyectado se muestra como texto y no se ejecuta (4258.8301ms)
+◇ injected env (0) from .env
+  ✔ S-07 la CSP bloquea código en línea sin romper la interfaz (2008.7496ms)
+✔ Especificación de seguridad en el navegador (7198.1876ms)
+✔ todas las especificaciones tienen prueba (5.2615ms)
+ℹ tests 18
+ℹ suites 5
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15130.4503

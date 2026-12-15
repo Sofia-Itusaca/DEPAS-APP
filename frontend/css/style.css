@@ -91,5 +91,16 @@ h1, h2, h3 { font-family: 'Source Serif 4', serif; font-weight: 700; margin: 0 0
   color: var(--verde-oscuro);
 }
 .depa-card .estado.reservado { background: #F3E6DA; color: var(--tierra); }
+.depa-card .estado.vendido { background: #E4E1DA; color: #5A5347; }
 
 .leaflet-popup-content { font-family: 'Inter', sans-serif; }
+
+/* Panel de agente (admin.html) */
+.form-wrap { max-width: 480px; margin: 3rem auto; padding: 2rem; background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; }
+.form-wrap label { display: block; font-size: .85rem; margin: .7rem 0 .2rem; }
+.form-wrap input, .form-wrap textarea { width: 100%; padding: .5rem .6rem; border: 1px solid var(--borde); border-radius: 4px; font-family: inherit; }
+.form-wrap button { margin-top: 1.2rem; background: var(--verde); color: #fff; border: none; padding: .6rem 1.2rem; border-radius: 4px; cursor: pointer; }
+.mensaje { margin-top: .8rem; font-size: .85rem; }
+#panel-agente { display: none; }
+#panel-agente h2 { margin-top: 2rem; }
+.form-wrap .fila-estado { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: .5rem 0; }
