@@ -1,10 +1,11 @@
 // db/init.js
 // Crea el esquema y carga datos de prueba. Se ejecuta con: npm run seed
+require('dotenv').config();
 const path = require('path');
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 
-const DB_PATH = path.join(__dirname, 'depas.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'depas.db');
 const db = new Database(DB_PATH);
 
 db.exec(`

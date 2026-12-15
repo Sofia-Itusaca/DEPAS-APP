@@ -28,7 +28,8 @@ async function cargarEdificiosSelect() {
   const res = await fetch(`${API}/edificios`);
   const edificios = await res.json();
   const select = document.getElementById('depa-edificio');
-  select.innerHTML = edificios.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+  // new Option() inserta el nombre como texto, nunca como HTML (evita XSS almacenado).
+  select.replaceChildren(...edificios.map(e => new Option(e.nombre, e.id)));
 }
 
 async function crearDepartamento() {
@@ -53,3 +54,8 @@ async function crearDepartamento() {
     ? `Departamento publicado (id ${data.id})`
     : (data.error || 'Error al publicar');
 }
+
+// Los eventos se asignan aquí y no con onclick en el HTML, porque la CSP bloquea
+// el JavaScript en línea.
+document.getElementById('btn-login').addEventListener('click', login);
+document.getElementById('btn-publicar').addEventListener('click', crearDepartamento);
