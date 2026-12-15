@@ -1,0 +1,16 @@
+{
+  "name": "depas-arnes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arnés que verifica las especificaciones de specs/",
+  "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "xss": "node evidencia-xss.js"
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
