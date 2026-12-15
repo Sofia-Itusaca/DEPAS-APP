@@ -1,0 +1,95 @@
+:root {
+  --bg: #F2EDE1;
+  --panel: #FBF8F2;
+  --verde: #2F4F3E;
+  --verde-oscuro: #1F3A2C;
+  --tierra: #B5651D;
+  --texto: #2B2620;
+  --rio: #3E6E8E;
+  --borde: #DCD4C2;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3 { font-family: 'Source Serif 4', serif; font-weight: 700; margin: 0 0 .4rem; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .9rem 1.5rem;
+  background: var(--verde-oscuro);
+  color: #fff;
+}
+
+.brand { font-family: 'Source Serif 4', serif; font-size: 1.3rem; font-weight: 700; }
+.brand span { display: block; font-family: 'Inter', sans-serif; font-size: .7rem; font-weight: 500; color: #C9D9CF; letter-spacing: .02em; }
+
+.admin-link {
+  color: #fff;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,.4);
+  padding: .4rem .9rem;
+  border-radius: 4px;
+  font-size: .85rem;
+}
+.admin-link:hover { background: rgba(255,255,255,.12); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  height: calc(100vh - 58px);
+}
+
+#mapa { height: 100%; }
+
+.panel {
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: var(--panel);
+  border-left: 1px solid var(--borde);
+}
+
+.hint { color: #6b6354; font-size: .88rem; margin-top: 0; }
+
+.lista { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+
+.edif-item {
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: .7rem .9rem;
+  cursor: pointer;
+  background: #fff;
+}
+.edif-item:hover { border-color: var(--verde); }
+.edif-item .nombre { font-weight: 600; }
+.edif-item .direccion { font-size: .82rem; color: #6b6354; }
+
+.depa-card {
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--tierra);
+  border-radius: 6px;
+  padding: .8rem .9rem;
+  margin-bottom: .7rem;
+  background: #fff;
+}
+.depa-card .precio { color: var(--verde); font-weight: 700; font-size: 1.05rem; }
+.depa-card .meta { font-size: .82rem; color: #6b6354; margin: .2rem 0 .4rem; }
+.depa-card .estado {
+  display: inline-block;
+  font-size: .72rem;
+  padding: .12rem .5rem;
+  border-radius: 20px;
+  background: #E7EFE9;
+  color: var(--verde-oscuro);
+}
+.depa-card .estado.reservado { background: #F3E6DA; color: var(--tierra); }
+
+.leaflet-popup-content { font-family: 'Inter', sans-serif; }
