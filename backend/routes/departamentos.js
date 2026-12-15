@@ -4,6 +4,8 @@ const requireAuth = require('../middleware/auth');
 
 const router = express.Router();
 
+const ESTADOS = ['disponible', 'reservado', 'vendido'];
+
 // Trae el departamento o responde 404; se reutiliza en PUT/DELETE para poder
 // comparar el dueño antes de modificar nada.
 function obtenerODevolver404(id, res) {
@@ -78,6 +80,9 @@ router.put('/:id', requireAuth, (req, res, next) => {
     }
 
     const { piso, numero, area_m2, habitaciones, banos, precio, estado, descripcion } = req.body;
+    if (!ESTADOS.includes(estado)) {
+      return res.status(400).json({ error: `El estado debe ser uno de: ${ESTADOS.join(', ')}` });
+    }
     db.prepare(
       `UPDATE departamentos SET piso=?, numero=?, area_m2=?, habitaciones=?, banos=?, precio=?, estado=?, descripcion=?
        WHERE id = ?`

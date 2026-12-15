@@ -50,6 +50,7 @@ departamentos) y *administrador* (puede editar los de todos).
 - **cuando** cambia su estado a `disponible`, `reservado` o `vendido`,
 - **entonces** el cambio se guarda y los demás datos no se alteran.
 - Ni un visitante (401) ni otro agente (403) pueden cambiarlo.
+- Cualquier otro estado, o ninguno, responde 400 y no modifica nada.
 
 ### F-10 Cambio de estado desde el panel
 - **Cuando** un agente ingresa en el panel,

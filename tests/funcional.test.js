@@ -79,6 +79,10 @@ describe('Especificación funcional', () => {
       assert.equal((await pedir(base, 'PUT', ruta, { token: jhon, cuerpo: { ...original, estado } })).estado, 200);
       assert.deepEqual((await pedir(base, 'GET', ruta)).datos, { ...original, estado });
     }
+    for (const estado of ['regalado', 'VENDIDO', '', null, undefined, ['vendido']]) {
+      const r = await pedir(base, 'PUT', ruta, { token: jhon, cuerpo: { ...original, estado } });
+      assert.equal(r.estado, 400, `aceptó el estado ${JSON.stringify(estado)}`);
+    }
     const intento = { ...original, estado: 'vendido' };
     assert.equal((await pedir(base, 'PUT', ruta, { cuerpo: intento })).estado, 401);
     const rosa = await ingresar(base, 'rosa');
