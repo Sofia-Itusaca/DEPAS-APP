@@ -1,0 +1,28 @@
+name: depas-app
+
+services:
+  app:
+    build: .
+    image: depas-app:v2
+    env_file: backend/.env
+    environment:
+      # Fijos dentro del contenedor; tienen prioridad sobre backend/.env.
+      PORT: 3000
+      DB_PATH: /data/depas.db
+    ports:
+      # Por defecto solo se puede entrar desde la propia máquina.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
+    volumes:
+      - depas-data:/data
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  depas-data:
