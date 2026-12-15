@@ -5,7 +5,8 @@
   "description": "Arnés que verifica las especificaciones de specs/",
   "scripts": {
     "test": "node --test --test-concurrency=1",
-    "xss": "node evidencia-xss.js"
+    "xss": "node evidencia-xss.js",
+    "capturas": "node evidencias-graficas.js"
   },
   "engines": {
     "node": ">=20.10"
