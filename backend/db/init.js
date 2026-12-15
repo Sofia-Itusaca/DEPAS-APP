@@ -2,6 +2,7 @@
 // Crea el esquema y carga datos de prueba. Se ejecuta con: npm run seed
 const path = require('path');
 const Database = require('better-sqlite3');
+const bcrypt = require('bcryptjs');
 
 const DB_PATH = path.join(__dirname, 'depas.db');
 const db = new Database(DB_PATH);
@@ -43,11 +44,11 @@ CREATE TABLE departamentos (
 );
 `);
 
-// NOTA (vulnerabilidad intencional V1): contraseñas en texto plano.
+// CORRECCIÓN: las contraseñas se guardan hasheadas con bcrypt, nunca en texto plano.
 const insUser = db.prepare('INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)');
-const u1 = insUser.run('Rosa Pinedo', 'rosa@inmoselva.pe', 'rosa2024', 'agente');
-const u2 = insUser.run('Jhon Tello', 'jhon@inmoselva.pe', 'jhon2024', 'agente');
-insUser.run('Admin', 'admin@inmoselva.pe', 'AdminSelva#2024', 'admin');
+const u1 = insUser.run('Rosa Pinedo', 'rosa@inmoselva.pe', bcrypt.hashSync('rosa2024', 10), 'agente');
+const u2 = insUser.run('Jhon Tello', 'jhon@inmoselva.pe', bcrypt.hashSync('jhon2024', 10), 'agente');
+insUser.run('Admin', 'admin@inmoselva.pe', bcrypt.hashSync('AdminSelva#2024', 10), 'admin');
 
 const insEdif = db.prepare('INSERT INTO edificios (nombre, direccion, lat, lng, agente_id) VALUES (?, ?, ?, ?, ?)');
 const e1 = insEdif.run('Residencial Amazonas', 'Jr. Raimondi 450, Tingo María', -9.2940, -75.9980, u1.lastInsertRowid);

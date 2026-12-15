@@ -4,33 +4,52 @@ const requireAuth = require('../middleware/auth');
 
 const router = express.Router();
 
+// Trae el departamento o responde 404; se reutiliza en PUT/DELETE para poder
+// comparar el dueño antes de modificar nada.
+function obtenerODevolver404(id, res) {
+  const depa = db.prepare('SELECT * FROM departamentos WHERE id = ?').get(id);
+  if (!depa) {
+    res.status(404).json({ error: 'Departamento no encontrado' });
+    return null;
+  }
+  return depa;
+}
+
 // Público: lista / búsqueda de departamentos.
-// VULNERABILIDAD: el parámetro "buscar" se concatena directo al SQL -> SQL Injection.
-router.get('/', (req, res) => {
+// CORRECCIÓN: consulta 100% parametrizada -> ya no es posible inyectar SQL
+// desde "buscar" ni desde "edificio_id".
+router.get('/', (req, res, next) => {
   const { buscar, edificio_id } = req.query;
   try {
     let query = 'SELECT * FROM departamentos WHERE 1=1';
-    if (edificio_id) query += ` AND edificio_id = ${edificio_id}`;
-    if (buscar) query += ` AND descripcion LIKE '%${buscar}%'`;
+    const params = [];
 
-    const rows = db.prepare(query).all();
+    if (edificio_id) {
+      query += ' AND edificio_id = ?';
+      params.push(edificio_id);
+    }
+    if (buscar) {
+      query += ' AND descripcion LIKE ?';
+      params.push(`%${buscar}%`);
+    }
+
+    const rows = db.prepare(query).all(...params);
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', (req, res, next) => {
   try {
-    const depa = db.prepare('SELECT * FROM departamentos WHERE id = ?').get(req.params.id);
-    if (!depa) return res.status(404).json({ error: 'Departamento no encontrado' });
-    res.json(depa);
+    const depa = obtenerODevolver404(req.params.id, res);
+    if (depa) res.json(depa);
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, (req, res, next) => {
   const { edificio_id, piso, numero, area_m2, habitaciones, banos, precio, descripcion } = req.body;
   try {
     const info = db
@@ -42,35 +61,48 @@ router.post('/', requireAuth, (req, res) => {
       .run(edificio_id, req.usuario.id, piso, numero, area_m2, habitaciones, banos, precio, descripcion);
     res.status(201).json({ id: info.lastInsertRowid });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
-// VULNERABILIDAD (Broken Access Control / IDOR): cualquier agente autenticado
-// puede editar el departamento de OTRO agente, porque nunca se compara
-// req.usuario.id con el agente_id dueño del recurso.
-router.put('/:id', requireAuth, (req, res) => {
-  const { piso, numero, area_m2, habitaciones, banos, precio, estado, descripcion } = req.body;
+// CORRECCIÓN (Broken Access Control / IDOR): además de exigir sesión, se
+// verifica que el usuario autenticado sea el dueño del departamento (o admin)
+// antes de permitir la edición.
+router.put('/:id', requireAuth, (req, res, next) => {
   try {
+    const depa = obtenerODevolver404(req.params.id, res);
+    if (!depa) return;
+
+    if (depa.agente_id !== req.usuario.id && req.usuario.rol !== 'admin') {
+      return res.status(403).json({ error: 'No tienes permiso para editar este departamento' });
+    }
+
+    const { piso, numero, area_m2, habitaciones, banos, precio, estado, descripcion } = req.body;
     db.prepare(
       `UPDATE departamentos SET piso=?, numero=?, area_m2=?, habitaciones=?, banos=?, precio=?, estado=?, descripcion=?
        WHERE id = ?`
     ).run(piso, numero, area_m2, habitaciones, banos, precio, estado, descripcion, req.params.id);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
-// VULNERABILIDAD (Broken Access Control): a esta ruta le falta el middleware
-// requireAuth por completo -> cualquier persona, sin iniciar sesión, puede
-// borrar cualquier departamento.
-router.delete('/:id', (req, res) => {
+// CORRECCIÓN (Broken Access Control): ahora exige sesión (requireAuth) Y
+// verifica propiedad del recurso, igual que en PUT.
+router.delete('/:id', requireAuth, (req, res, next) => {
   try {
+    const depa = obtenerODevolver404(req.params.id, res);
+    if (!depa) return;
+
+    if (depa.agente_id !== req.usuario.id && req.usuario.rol !== 'admin') {
+      return res.status(403).json({ error: 'No tienes permiso para eliminar este departamento' });
+    }
+
     db.prepare('DELETE FROM departamentos WHERE id = ?').run(req.params.id);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 

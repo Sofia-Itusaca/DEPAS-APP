@@ -1,48 +1,65 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const db = require('../db/connection');
 
 const router = express.Router();
 
-// VULNERABILIDAD: secreto JWT embebido en el código fuente (hardcoded secret).
-const JWT_SECRET = 'secreto123';
+// CORRECCIÓN: el secreto ya no está en el código fuente, viene de variables de
+// entorno (ver backend/.env.example).
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('Falta JWT_SECRET en las variables de entorno (ver backend/.env.example)');
+}
 
-// VULNERABILIDAD: login construido por concatenación de strings -> SQL Injection.
-// Permite además bypass de autenticación (ej: email = admin@inmoselva.pe' --)
-router.post('/login', (req, res) => {
+function sinPassword(usuario) {
+  const { password, ...resto } = usuario;
+  return resto;
+}
+
+// CORRECCIÓN: consulta parametrizada -> ya no es posible inyectar SQL aquí.
+router.post('/login', (req, res, next) => {
   const { email, password } = req.body;
-
-  const query = `SELECT * FROM usuarios WHERE email = '${email}' AND password = '${password}'`;
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Correo y contraseña son obligatorios' });
+  }
 
   try {
-    const user = db.prepare(query).get();
+    const user = db.prepare('SELECT * FROM usuarios WHERE email = ?').get(email);
 
-    if (!user) {
+    // CORRECCIÓN: las contraseñas se comparan con bcrypt (hash + salt), nunca
+    // en texto plano, con el mismo mensaje de error para "no existe" y
+    // "contraseña incorrecta".
+    if (!user || !bcrypt.compareSync(password, user.password)) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
     }
 
     const token = jwt.sign({ id: user.id, email: user.email, rol: user.rol }, JWT_SECRET, {
-      expiresIn: '7d'
+      expiresIn: '2h'
     });
 
-    // VULNERABILIDAD: se devuelve el objeto usuario completo, incluida la contraseña.
-    res.json({ token, usuario: user });
+    // CORRECCIÓN: nunca se devuelve el campo password.
+    res.json({ token, usuario: sinPassword(user) });
   } catch (err) {
-    // VULNERABILIDAD: se expone el stack trace y el mensaje interno del error.
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err); // el manejador global decide qué mostrarle al cliente (ver server.js)
   }
 });
 
-router.post('/registro', (req, res) => {
+router.post('/registro', (req, res, next) => {
   const { nombre, email, password } = req.body;
+  if (!nombre || !email || !password) {
+    return res.status(400).json({ error: 'Nombre, correo y contraseña son obligatorios' });
+  }
+
   try {
+    const hash = bcrypt.hashSync(password, 10);
     const info = db
       .prepare('INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)')
-      .run(nombre, email, password, 'agente');
+      .run(nombre, email, hash, 'agente');
     res.status(201).json({ id: info.lastInsertRowid, nombre, email });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
-module.exports = { router, JWT_SECRET };
+module.exports = { router, JWT_SECRET, sinPassword };
