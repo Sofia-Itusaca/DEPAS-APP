@@ -78,7 +78,13 @@ El sitio público está en `/` (mapa + listado) y el panel de agente en `/admin.
 ## Pruebas de penetración
 
 El reporte está en [`pentest/01-reporte-pentest.md`](./pentest/01-reporte-pentest.md) y la
-evidencia original, en [`pentest/capturas/`](./pentest/capturas).
+evidencia original, en [`pentest/capturas/`](./pentest/capturas). Las capturas de pantalla de las
+seis vulnerabilidades están en [`pentest/evidencias/capturas/`](./pentest/evidencias/capturas).
+
+> El reporte enlaza a `02-reporte-mitigacion.md`, que pertenece a la segunda entrega y por eso
+> no existe en esta rama. Está en la rama
+> [`fix/mitigacion-vulnerabilidades`](https://github.com/Sofia-Itusaca/DEPAS-APP/blob/fix/mitigacion-vulnerabilidades/pentest/02-reporte-mitigacion.md).
+> El reporte original se conserva sin cambios.
 
 Para repetir los 10 ataques, con la aplicación recién iniciada y desde Bash (en Windows, Git Bash):
 
@@ -99,6 +105,12 @@ cd tests
 npm ci
 npm test
 npm run xss -- v1     # demuestra en el navegador el XSS almacenado
+```
+
+Para repetir las capturas, reinicia antes la aplicación con `--force-recreate`:
+
+```bash
+npm run capturas -- v1
 ```
 
 El arnés funciona con Node.js 20.10 o superior. Para usar Google Chrome, define
