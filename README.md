@@ -86,14 +86,45 @@ El sitio público está en `/` (mapa + listado) y el panel de agente en `/admin.
 - Mapa con la ubicación geográfica de cada edificio (Leaflet + OpenStreetMap).
 - Listado de edificios y, por edificio, sus departamentos (piso, número, área,
   habitaciones, baños, precio, estado, descripción).
-- Registro/login de agentes y publicación de nuevos departamentos desde el panel.
+- Panel de agente: inicio de sesión, publicación de departamentos y cambio de su estado
+  de venta (disponible, reservado o vendido). Cada agente administra solo los suyos.
+- Solo mediante la API, sin formulario en la web: registro de agentes
+  (`POST /api/auth/registro`), alta de edificios, y edición de los demás datos y borrado
+  de departamentos.
+
+## Especificaciones y arnés de pruebas
+
+[`specs/`](./specs) describe qué debe hacer la aplicación (`F-01` a `F-10`) y qué ataques
+debe resistir (`S-01` a `S-07`). [`tests/`](./tests) lo comprueba automáticamente, incluida
+la interfaz en Microsoft Edge:
+
+```bash
+cd tests
+npm ci
+npm test
+npm run xss -- v2     # prueba en el navegador que el XSS ya no se ejecuta
+```
+
+Requiere haber hecho `npm ci` en `backend`, e internet para el mapa. El arnés inicia la
+aplicación por su cuenta con una base temporal: no necesita `.env` ni toca tus datos. Para
+usar Google Chrome, define `NAVEGADOR=chrome`.
+
+| Resultado guardado | Versión | Aprobadas |
+|---|---|---|
+| [`v1-funcional.txt`](./tests/resultados/v1-funcional.txt) | V1 | 9 de 9 |
+| [`v1-seguridad.txt`](./tests/resultados/v1-seguridad.txt) | V1 | 0 de 7: confirma que es vulnerable |
+| [`v2.txt`](./tests/resultados/v2.txt) | V2 | 18 de 18 |
+
+Los totales de `v1-funcional.txt` y `v2.txt` incluyen una prueba que verifica que cada
+especificación tenga la suya.
 
 ## Pentest y mitigación
 
 Ver la carpeta [`pentest/`](./pentest) para el detalle completo: metodología,
 vulnerabilidades encontradas (mapeadas a OWASP Top 10 2021), evidencia cruda en
 `pentest/capturas/`, y el reporte de mitigación con las mismas pruebas repetidas
-sobre el código corregido.
+sobre el código corregido y un anexo con la revisión posterior. La ejecución del XSS en un
+navegador real está en [`pentest/capturas-xss/`](./pentest/capturas-xss).
 
 ### Repetir las pruebas
 
@@ -107,5 +138,5 @@ Los resultados se guardan en una carpeta nueva dentro de `pentest/ejecuciones/`,
 que las evidencias originales nunca se sobrescriben. Para probar otro puerto:
 `BASE_URL=http://localhost:8080 bash pentest/scripts/test_mitigacion.sh`.
 
-`test_vulnerabilidades.sh` ataca la versión V1 (rama `pentest/evidencias`), que usa una
-versión de `better-sqlite3` sin binario para Node.js 24: ejecútala con Node.js 20.
+`test_vulnerabilidades.sh` ataca la V1, que está en la rama `pentest/evidencias` y necesita
+Node.js 20. Su README explica cómo ejecutarla con Docker.
