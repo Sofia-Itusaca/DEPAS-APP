@@ -1,0 +1,25 @@
+
+> depas-arnes@1.0.0 test
+> node --test --test-concurrency=1
+
+▶ Especificación funcional
+  ✔ F-01 los edificios incluyen su ubicación geográfica (9.0553ms)
+  ✔ F-02 cada edificio contiene solo sus departamentos, con todos los datos (78.733ms)
+  ✔ F-03 la búsqueda filtra por edificio y por texto (24.846ms)
+  ✔ F-04 un agente se registra por la API e inicia sesión (59.7379ms)
+  ✔ F-05 publicar exige sesión y agrega el departamento al edificio (101.6094ms)
+✔ Especificación funcional (293.9296ms)
+▶ Especificación funcional en el navegador
+  ✔ F-06 el mapa muestra un marcador por edificio (1332.6941ms)
+  ✔ F-07 al elegir un edificio se ven los datos de sus departamentos (81.985ms)
+  ✔ F-08 el agente publica un departamento desde el panel (500.0827ms)
+✔ Especificación funcional en el navegador (2368.8299ms)
+✔ todas las especificaciones tienen prueba (1.5001ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2959.6176

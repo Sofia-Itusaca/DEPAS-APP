@@ -13,7 +13,7 @@ Este repositorio se entrega en dos ramas / pull requests, tal como pide la consi
    vulnerabilidades encontradas documentadas y con evidencia real (capturas de `curl`)
    en [`pentest/01-reporte-pentest.md`](./pentest/01-reporte-pentest.md).
 2. **`fix/mitigacion-vulnerabilidades`** (PR #2) — el mismo código con las vulnerabilidades
-   corregidas, y un segundo reporte, [`pentest/02-reporte-mitigacion.md`](./pentest/02-reporte-mitigacion.md),
+   corregidas, y un segundo reporte, `pentest/02-reporte-mitigacion.md`,
    que repite las mismas pruebas para demostrar que ya no son explotables.
 
 ## Stack y decisiones (supuestos)
@@ -28,15 +28,31 @@ Este repositorio se entrega en dos ramas / pull requests, tal como pide la consi
   de API key) en vez de React, para mantener el foco del ejercicio en la seguridad del
   backend sin añadir un paso de compilación. La estructura de componentes es simple
   de migrar a React si el curso lo exige.
-- Ambas decisiones se pueden revertir fácilmente — avísame si prefieres que lo adapte
-  a PostgreSQL/React antes de entregarlo.
 
-## Cómo correr el proyecto
+## Cómo correr esta versión (V1, vulnerable)
+
+> **Solo para uso local.** Esta rama contiene vulnerabilidades a propósito.
+
+La V1 necesita **Node.js 20**: usa `better-sqlite3` 11, que no publica un binario para
+Node.js 24. La forma más simple es ejecutarla con Docker, sin cambiar el Node del equipo:
+
+```bash
+docker compose -f pentest/docker-compose.v1.yml up -d --force-recreate
+```
+
+Tarda alrededor de un minuto en responder en http://localhost:3000. Cada
+`--force-recreate` empieza con la base recién creada. Para detenerla:
+
+```bash
+docker compose -f pentest/docker-compose.v1.yml down
+```
+
+Si ya tienes Node.js 20 instalado:
 
 ```bash
 cd backend
-npm install
-npm run seed      # crea backend/db/depas.db con datos de ejemplo
+npm ci
+npm run seed      # crea backend/db/depas.db con datos de ejemplo (borra los anteriores)
 npm start         # http://localhost:3000
 ```
 
@@ -55,11 +71,38 @@ El sitio público está en `/` (mapa + listado) y el panel de agente en `/admin.
 - Mapa con la ubicación geográfica de cada edificio (Leaflet + OpenStreetMap).
 - Listado de edificios y, por edificio, sus departamentos (piso, número, área,
   habitaciones, baños, precio, estado, descripción).
-- Registro/login de agentes y publicación de nuevos departamentos desde el panel.
+- Panel de agente: inicio de sesión y publicación de departamentos.
+- Solo mediante la API, sin formulario en la web: registro de agentes
+  (`POST /api/auth/registro`), alta de edificios, y edición y borrado de departamentos.
 
-## Pentest y mitigación
+## Pruebas de penetración
 
-Ver la carpeta [`pentest/`](./pentest) para el detalle completo: metodología,
-vulnerabilidades encontradas (mapeadas a OWASP Top 10 2021), evidencia cruda en
-`pentest/capturas/`, y el reporte de mitigación con las mismas pruebas repetidas
-sobre el código corregido.
+El reporte está en [`pentest/01-reporte-pentest.md`](./pentest/01-reporte-pentest.md) y la
+evidencia original, en [`pentest/capturas/`](./pentest/capturas).
+
+Para repetir los 10 ataques, con la aplicación recién iniciada y desde Bash (en Windows, Git Bash):
+
+```bash
+bash pentest/scripts/test_vulnerabilidades.sh
+```
+
+Los resultados se guardan en una carpeta nueva dentro de `pentest/ejecuciones/`; las
+evidencias originales nunca se sobrescriben.
+
+## Especificaciones y arnés de pruebas
+
+[`specs/`](./specs) describe qué debe hacer la aplicación y [`tests/`](./tests) lo comprueba
+automáticamente, incluida la interfaz en Microsoft Edge. Con la aplicación recién iniciada:
+
+```bash
+cd tests
+npm ci
+npm test
+npm run xss -- v1     # demuestra en el navegador el XSS almacenado
+```
+
+El arnés funciona con Node.js 20.10 o superior. Para usar Google Chrome, define
+`NAVEGADOR=chrome`.
+
+Resultados guardados de esta versión: [`tests/resultados/`](./tests/resultados) y
+[`pentest/capturas-xss/v1/`](./pentest/capturas-xss/v1).
