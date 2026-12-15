@@ -142,5 +142,135 @@ Los resultados se guardan en una carpeta nueva dentro de `pentest/ejecuciones/`,
 que las evidencias originales nunca se sobrescriben. Para probar otro puerto:
 `BASE_URL=http://localhost:8080 bash pentest/scripts/test_mitigacion.sh`.
 
-`test_vulnerabilidades.sh` ataca la V1, que está en la rama `pentest/evidencias` y necesita
-Node.js 20. Su README explica cómo ejecutarla con Docker.
+`test_vulnerabilidades.sh` ataca la V1, que se conserva en el commit `2e43ec8` y necesita
+Node.js 20. Para abrirla en una carpeta aparte, sin tocar esta:
+
+```bash
+git worktree add ../depas-v1 2e43ec8
+```
+
+[El README de ese commit](https://github.com/Sofia-Itusaca/DEPAS-APP/blob/2e43ec8/README.md) explica cómo ejecutarla con Docker.
+
+## Galería de evidencias gráficas
+
+Capturas reales de los ataques, ejecutados en un entorno local contra cada versión. Haz clic
+en una imagen para verla en tamaño completo. Las de fondo blanco con texto muestran la petición
+HTTP y la respuesta recibida. Las cuentas y contraseñas son datos de ejemplo.
+
+Fecha, herramienta y resultado de cada captura: [índice de evidencias](./pentest/evidencias/capturas/README.md).
+
+### V1 — Aplicación vulnerable
+
+#### V1 · SQL Injection
+
+| SQL inyectado en el correo, con una contraseña inventada | Se abre el panel sin conocer la contraseña |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-01/01-login-payload.png" alt="V1: SQL inyectado en el correo, con una contraseña inventada" width="400"> | <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-01/02-login-resultado.png" alt="V1: Se abre el panel sin conocer la contraseña" width="400"> |
+
+| El buscador devuelve correos y contraseñas |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-01/03-busqueda-union.png" alt="V1: El buscador devuelve correos y contraseñas" width="600"> |
+
+#### V1 · Control de acceso
+
+| Departamento de Jhon antes del ataque: S/ 150,000 | Después del ataque de Rosa: S/ 1 |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-02/01-antes.png" alt="V1: Departamento de Jhon antes del ataque: S/ 150,000" width="200"> | <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-02/03-despues.png" alt="V1: Después del ataque de Rosa: S/ 1" width="200"> |
+
+| La API acepta que Rosa edite un departamento ajeno | Borrado sin iniciar sesión: HTTP 200 |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-02/02-editar-ajeno.png" alt="V1: La API acepta que Rosa edite un departamento ajeno" width="400"> | <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-02/04-borrar-sin-sesion.png" alt="V1: Borrado sin iniciar sesión: HTTP 200" width="400"> |
+
+#### V1 · Exposición de datos
+
+| El perfil del administrador muestra su contraseña sin iniciar sesión |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-03/01-perfil-sin-sesion.png" alt="V1: El perfil del administrador muestra su contraseña sin iniciar sesión" width="600"> |
+
+#### V1 · XSS almacenado
+
+| El código se ejecuta y cambia el título de la página | El HTML se interpreta: imagen rota |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-04/02-pagina-del-visitante.png" alt="V1: El código se ejecuta y cambia el título de la página" width="400"> | <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-04/03-ficha.png" alt="V1: El HTML se interpreta: imagen rota" width="335"> |
+
+| Se publica una descripción con JavaScript |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-04/01-publicacion.png" alt="V1: Se publica una descripción con JavaScript" width="600"> |
+
+#### V1 · Configuración de seguridad
+
+| Un sitio de otro origen lee la API |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-05/01-cors-otro-origen.png" alt="V1: Un sitio de otro origen lee la API" width="400"> |
+
+| CORS abierto y sin cabeceras de seguridad | El error revela rutas internas |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-05/02-cabeceras.png" alt="V1: CORS abierto y sin cabeceras de seguridad" width="400"> | <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-05/03-errores.png" alt="V1: El error revela rutas internas" width="400"> |
+
+#### V1 · Fuerza bruta
+
+| Siete intentos fallidos sin ningún bloqueo |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-06/01-septimo-intento.png" alt="V1: Siete intentos fallidos sin ningún bloqueo" width="400"> |
+
+| El octavo intento, con la clave correcta, entra |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V1-vulnerable/vulnerabilidad-06/02-intento-siguiente.png" alt="V1: El octavo intento, con la clave correcta, entra" width="600"> |
+
+### V2 — Aplicación con vulnerabilidades mitigadas
+
+#### V2 · SQL Injection
+
+| El mismo SQL inyectado en el correo | Acceso rechazado: «Credenciales inválidas» |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-01/01-login-payload.png" alt="V2: El mismo SQL inyectado en el correo" width="400"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-01/02-login-resultado.png" alt="V2: Acceso rechazado: «Credenciales inválidas»" width="400"> |
+
+| La búsqueda no devuelve datos |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-01/03-busqueda-union.png" alt="V2: La búsqueda no devuelve datos" width="600"> |
+
+#### V2 · Control de acceso
+
+| Departamento de Jhon antes del ataque: S/ 150,000 | Después del ataque: sigue en S/ 150,000 |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-02/01-antes.png" alt="V2: Departamento de Jhon antes del ataque: S/ 150,000" width="200"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-02/03-despues.png" alt="V2: Después del ataque: sigue en S/ 150,000" width="200"> |
+
+| La API rechaza la edición de Rosa: HTTP 403 | Borrado sin iniciar sesión: HTTP 401 |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-02/02-editar-ajeno.png" alt="V2: La API rechaza la edición de Rosa: HTTP 403" width="400"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-02/04-borrar-sin-sesion.png" alt="V2: Borrado sin iniciar sesión: HTTP 401" width="400"> |
+
+#### V2 · Exposición de datos
+
+| Sin iniciar sesión: HTTP 401 | Perfil ajeno: HTTP 403. El propio, sin contraseña |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-03/01-perfil-sin-sesion.png" alt="V2: Sin iniciar sesión: HTTP 401" width="400"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-03/02-perfil-con-sesion.png" alt="V2: Perfil ajeno: HTTP 403. El propio, sin contraseña" width="400"> |
+
+#### V2 · XSS almacenado
+
+| El código no se ejecuta: el título no cambia | El HTML se muestra como texto |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-04/02-pagina-del-visitante.png" alt="V2: El código no se ejecuta: el título no cambia" width="400"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-04/03-ficha.png" alt="V2: El HTML se muestra como texto" width="335"> |
+
+| Se publica la misma descripción con JavaScript |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-04/01-publicacion.png" alt="V2: Se publica la misma descripción con JavaScript" width="600"> |
+
+#### V2 · Configuración de seguridad
+
+| El navegador bloquea al sitio de otro origen |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-05/01-cors-otro-origen.png" alt="V2: El navegador bloquea al sitio de otro origen" width="400"> |
+
+| CORS restringido y cabeceras de seguridad activas | El error solo muestra un mensaje genérico |
+|:---:|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-05/02-cabeceras.png" alt="V2: CORS restringido y cabeceras de seguridad activas" width="400"> | <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-05/03-errores.png" alt="V2: El error solo muestra un mensaje genérico" width="400"> |
+
+#### V2 · Fuerza bruta
+
+| Bloqueo por demasiados intentos |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-06/01-septimo-intento.png" alt="V2: Bloqueo por demasiados intentos" width="400"> |
+
+| Sigue bloqueado aun con la clave correcta: HTTP 429 |
+|:---:|
+| <img src="./pentest/evidencias/capturas/V2-corregida/mitigacion-06/02-intento-siguiente.png" alt="V2: Sigue bloqueado aun con la clave correcta: HTTP 429" width="600"> |
