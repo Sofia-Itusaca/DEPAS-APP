@@ -1,5 +1,5 @@
 // Evidencia del XSS almacenado en un navegador real.
-// Uso, con la aplicación iniciada:  npm run xss -- <etiqueta>     (por ejemplo: v1)
+// Uso:  npm run xss -- <etiqueta>     (por ejemplo: v2)
 // Variables opcionales: BASE_URL, OUT (carpeta de salida), NAVEGADOR
 //
 // Publica un departamento con el mismo payload del reporte, abre su edificio como lo

@@ -5,17 +5,17 @@ const requireAuth = require('../middleware/auth');
 const router = express.Router();
 
 // Público: lista de edificios con su ubicación geográfica (lat/lng)
-router.get('/', (req, res) => {
+router.get('/', (req, res, next) => {
   try {
     const edificios = db.prepare('SELECT * FROM edificios').all();
     res.json(edificios);
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
 // Público: detalle de un edificio + sus departamentos
-router.get('/:id', (req, res) => {
+router.get('/:id', (req, res, next) => {
   try {
     const edificio = db.prepare('SELECT * FROM edificios WHERE id = ?').get(req.params.id);
     if (!edificio) return res.status(404).json({ error: 'Edificio no encontrado' });
@@ -26,12 +26,12 @@ router.get('/:id', (req, res) => {
 
     res.json({ ...edificio, departamentos });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 
 // Requiere estar logueado (como agente) para publicar un nuevo edificio
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, (req, res, next) => {
   const { nombre, direccion, lat, lng } = req.body;
   try {
     const info = db
@@ -39,7 +39,7 @@ router.post('/', requireAuth, (req, res) => {
       .run(nombre, direccion, lat, lng, req.usuario.id);
     res.status(201).json({ id: info.lastInsertRowid });
   } catch (err) {
-    res.status(500).json({ error: err.message, stack: err.stack });
+    next(err);
   }
 });
 

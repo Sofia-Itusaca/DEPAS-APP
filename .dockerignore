@@ -1,0 +1,10 @@
+# Lista blanca: solo entra en la imagen lo que la app necesita.
+*
+!backend
+!frontend
+!docker
+**/node_modules
+**/.env
+**/*.db
+**/*.db.tmp
+**/*.log

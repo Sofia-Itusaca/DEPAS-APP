@@ -1,17 +1,72 @@
 // Utilidades comunes del arnés. Las pruebas están en los archivos *.test.js.
+const { spawn, execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
 const { chromium } = require('playwright-core');
+
+const BACKEND = path.join(__dirname, '..', 'backend');
 
 const CLAVES = {
   rosa: ['rosa@inmoselva.pe', 'rosa2024'],
-  jhon: ['jhon@inmoselva.pe', 'jhon2024']
+  jhon: ['jhon@inmoselva.pe', 'jhon2024'],
+  admin: ['admin@inmoselva.pe', 'AdminSelva#2024']
 };
 
-// Servidor que se va a probar. Debe estar recién iniciado y con los datos de ejemplo.
-async function iniciar() {
-  const base = process.env.BASE_URL || 'http://localhost:3000';
-  const res = await fetch(`${base}/api/edificios`).catch(() => null);
-  if (!res?.ok) throw new Error(`No hay respuesta en ${base}. Inicia la aplicación primero.`);
-  return { base, detener: async () => {} };
+const responde = async base => (await fetch(`${base}/api/edificios`).catch(() => null))?.ok;
+
+function puertoLibre() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer().once('error', reject);
+    s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  });
+}
+
+// Inicia una copia de la aplicación con un puerto libre y una base temporal recién
+// creada, así que nunca toca backend/db/depas.db.
+// Con BASE_URL prueba en cambio un servidor ya iniciado (por ejemplo, la V1).
+async function iniciar(variables = {}) {
+  if (process.env.BASE_URL) {
+    const base = process.env.BASE_URL;
+    if (!await responde(base)) throw new Error(`No hay respuesta en ${base}. Inicia la aplicación primero.`);
+    return { base, detener: async () => {} };
+  }
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'depas-arnes-'));
+  const puerto = await puertoLibre();
+  const base = `http://localhost:${puerto}`;
+  const opciones = {
+    cwd: BACKEND,
+    env: {
+      ...process.env,
+      PORT: String(puerto),
+      DB_PATH: path.join(carpeta, 'depas.db'),
+      JWT_SECRET: 'secreto-exclusivo-del-arnes',
+      FRONTEND_ORIGIN: base,
+      HTTPS: 'false',
+      TRUST_PROXY: '0',
+      ...variables
+    }
+  };
+  execFileSync(process.execPath, ['db/init.js'], opciones);
+  const proceso = spawn(process.execPath, ['server.js'], opciones);
+  let registro = '';
+  for (const flujo of [proceso.stdout, proceso.stderr]) flujo.on('data', d => { registro += d; });
+  const detener = async () => {
+    if (proceso.exitCode === null) {
+      const fin = new Promise(r => proceso.once('exit', r));
+      proceso.kill();
+      await fin;
+    }
+    fs.rmSync(carpeta, { recursive: true, force: true, maxRetries: 5 });
+  };
+  for (let i = 0; i < 100; i++) {
+    if (await responde(base)) return { base, detener, rutaDb: opciones.env.DB_PATH };
+    if (proceso.exitCode !== null) break;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  await detener();
+  throw new Error(`La aplicación no arrancó:\n${registro}`);
 }
 
 async function pedir(base, metodo, ruta, { token, cuerpo, cabeceras } = {}) {
@@ -61,4 +116,4 @@ async function ingresarEnPanel(pagina, base, quien) {
   await pagina.locator('#depa-edificio option').first().waitFor({ state: 'attached' });
 }
 
-module.exports = { iniciar, pedir, ingresar, abrirNavegador, ingresarEnPanel };
+module.exports = { BACKEND, iniciar, pedir, ingresar, abrirNavegador, ingresarEnPanel };
