@@ -3,7 +3,8 @@
 **Objetivo (consigna):** aplicación para vender departamentos, con ubicación geográfica y
 con los datos de cada departamento dentro de su edificio.
 
-**Roles:** *visitante* (consulta sin cuenta) y *agente* (publica departamentos).
+**Roles:** *visitante* (consulta sin cuenta), *agente* (publica y administra sus
+departamentos) y *administrador* (puede editar los de todos).
 
 ### F-01 Edificios con ubicación geográfica
 - **Dado** un visitante sin sesión,
@@ -43,3 +44,15 @@ con los datos de cada departamento dentro de su edificio.
 ### F-08 Panel de agente
 - **Cuando** un agente ingresa en el panel y completa el formulario,
 - **entonces** el departamento queda publicado en el edificio elegido.
+
+### F-09 Estado de venta
+- **Dado** el agente dueño de un departamento,
+- **cuando** cambia su estado a `disponible`, `reservado` o `vendido`,
+- **entonces** el cambio se guarda y los demás datos no se alteran.
+- Ni un visitante (401) ni otro agente (403) pueden cambiarlo.
+
+### F-10 Cambio de estado desde el panel
+- **Cuando** un agente ingresa en el panel,
+- **entonces** ve solo sus departamentos y puede cambiar el estado de cada uno.
+- El visitante ve el nuevo estado en la página principal.
+- Si la API rechaza el cambio, el panel muestra el error y conserva el estado anterior.

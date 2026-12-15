@@ -70,6 +70,21 @@ describe('Especificación funcional', () => {
     assert.equal(creado.estado, 'disponible');
     assert.equal(creado.precio, NUEVO.precio);
   });
+
+  test('F-09 el dueño cambia el estado de venta sin alterar los demás datos', async () => {
+    const ruta = '/api/departamentos/4'; // es de Jhon
+    const original = (await pedir(base, 'GET', ruta)).datos;
+    const jhon = await ingresar(base, 'jhon');
+    for (const estado of ['reservado', 'vendido', 'disponible']) {
+      assert.equal((await pedir(base, 'PUT', ruta, { token: jhon, cuerpo: { ...original, estado } })).estado, 200);
+      assert.deepEqual((await pedir(base, 'GET', ruta)).datos, { ...original, estado });
+    }
+    const intento = { ...original, estado: 'vendido' };
+    assert.equal((await pedir(base, 'PUT', ruta, { cuerpo: intento })).estado, 401);
+    const rosa = await ingresar(base, 'rosa');
+    assert.equal((await pedir(base, 'PUT', ruta, { token: rosa, cuerpo: intento })).estado, 403);
+    assert.deepEqual((await pedir(base, 'GET', ruta)).datos, original);
+  });
 });
 
 describe('Especificación funcional en el navegador', () => {
@@ -110,6 +125,35 @@ describe('Especificación funcional en el navegador', () => {
     await pagina.getByText(/Departamento publicado/).waitFor();
     const { datos } = await pedir(base, 'GET', '/api/edificios/2');
     assert.ok(datos.departamentos.some(d => d.numero === 'F-08'));
+    assert.deepEqual(nav.errores, []);
+  });
+
+  test('F-10 el agente cambia el estado desde el panel y el visitante lo ve', async () => {
+    await ingresarEnPanel(pagina, base, 'rosa');
+    const filas = pagina.locator('.fila-estado');
+    await filas.first().waitFor();
+    const { datos: todos } = await pedir(base, 'GET', '/api/departamentos');
+    assert.equal(await filas.count(), todos.filter(d => d.agente_id === 1).length);
+    assert.equal(await filas.filter({ hasText: 'Edificio Monte Verde' }).count(), 0, 'muestra departamentos de Jhon');
+
+    const select = pagina.getByLabel('Residencial Amazonas · Dpto. 301');
+    const antes = (await pedir(base, 'GET', '/api/departamentos/1')).datos;
+    for (const estado of ['reservado', 'vendido']) {
+      await select.selectOption(estado);
+      await pagina.getByText(`Dpto. 301: ahora está ${estado}`).waitFor();
+      assert.deepEqual((await pedir(base, 'GET', '/api/departamentos/1')).datos, { ...antes, estado });
+    }
+
+    // Sesión inválida: la API rechaza el cambio y el panel no lo aparenta.
+    await pagina.evaluate(() => localStorage.setItem('depas_token', 'invalido'));
+    await select.selectOption('disponible');
+    await pagina.getByText('No se pudo cambiar el estado: Token inválido').waitFor();
+    assert.equal(await select.inputValue(), 'vendido');
+
+    await pagina.goto(base);
+    await pagina.locator('.edif-item', { hasText: 'Residencial Amazonas' }).click();
+    const ficha = pagina.locator('.depa-card', { hasText: 'Dpto. 301' });
+    assert.equal(await ficha.locator('.estado').innerText(), 'vendido');
     assert.deepEqual(nav.errores, []);
   });
 });
