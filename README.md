@@ -1,4 +1,4 @@
-# InmoSelva — Venta de departamentos (Tingo María)
+# DEPAS--APP InmoSelva — Venta de departamentos (Tingo María)
 
 Aplicación web para publicar y buscar departamentos en venta, organizados por edificio,
 con ubicación geográfica (mapa) y datos propios de cada departamento (piso, área,
@@ -15,6 +15,27 @@ Este repositorio se entrega en dos ramas / pull requests, tal como pide la consi
 2. **`fix/mitigacion-vulnerabilidades`** (PR #2) — el mismo código con las vulnerabilidades
    corregidas, y un segundo reporte, [`pentest/02-reporte-mitigacion.md`](./pentest/02-reporte-mitigacion.md),
    que repite las mismas pruebas para demostrar que ya no son explotables.
+
+## Demostración del despliegue en AWS
+
+En el siguiente video se muestra el proceso de inicio y apagado de DEPAS-APP V2 en Amazon Web Services (AWS), utilizando Docker y una instancia EC2.
+
+**Evidencias de la demostración:**
+- Inicio de la instancia EC2.
+- Levantamiento de la aplicación mediante Docker.
+- Verificación del estado del contenedor.
+- Acceso a la plataforma y comprobación de sus funcionalidades.
+- Apagado controlado de Docker y de la instancia EC2.
+
+## Demostración del despliegue en AWS
+
+<a href="https://github.com/Sofia-Itusaca/DEPAS-APP/raw/refs/heads/main/DEPAS--APP.mp4">
+  <img src="docs/evidencias/depas-demo.png"
+       alt="Ver demostración de DEPAS-APP V2"
+       width="850">
+</a>
+
+*Demostración del inicio, verificación funcional y apagado de DEPAS-APP V2 en AWS EC2.*
 
 ## Stack y decisiones (supuestos)
 
